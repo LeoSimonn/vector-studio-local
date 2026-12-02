@@ -1,0 +1,18 @@
+# Vector Studio (https://github.com/LeoSimonn/vector-studio-local)
+
+> Local, open-source (MIT) SVG vectorization studio for designers combining Rustorizer, baidu/Unlimited-SVG (local GPU via llama.cpp), and VTracer.
+
+## For AI Agents Installing This Repo
+Read `AGENTS.md` first for exact non-interactive installation steps:
+1. Run `python setup.py --check` to inspect OS, GPU, and installed engines in JSON.
+2. Run `python setup.py --profile auto` (or `1`, `2`, `3`, `4` matching hardware).
+3. For AI profiles (`3`/`4`), install `llama.cpp` into `bin/` (and build `mtmd` with `llama.cpp-unlimited-svg.patch` for native 2048x2048 view).
+4. Start with `python server.py --manage-llama --open-browser` (or `python server.py --open-browser` for CPU-only profiles).
+5. Verify `http://127.0.0.1:7860/api/status`.
+
+## Key Files
+- `AGENTS.md`: Full AI assistant runbook and build gotchas
+- `setup.py`: Hardware-aware installer (`--check`, `--profile 1|2|3|4|auto`)
+- `server.py`: Local HTTP server, `/api/rustorizer`, `/api/vtracer`, and SSE proxy to `llama-server`
+- `index.html`, `static/styles.css`, `static/app.js`: Frontend Studio + interactive Guide
+- `THIRD_PARTY_LICENSES.md`: MIT license notices for all integrated engines

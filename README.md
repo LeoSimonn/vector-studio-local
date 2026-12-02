@@ -8,6 +8,16 @@ Aplicação web **100% local, gratuita e open source** para converter PNG, JPG e
 
 ---
 
+## Instalar automaticamente com IA (recomendado para designers)
+
+Este repositório é **AI-friendly** ([AGENTS.md](./AGENTS.md), [CLAUDE.md](./CLAUDE.md), [llms.txt](./llms.txt) e `setup.py --check/--profile`). Se você usa **Cursor, Claude Code, Antigravity, Codex, Windsurf ou Copilot**, basta copiar e colar este prompt:
+
+```text
+Instale e configure o projeto https://github.com/LeoSimonn/vector-studio-local na minha máquina seguindo exatamente o arquivo AGENTS.md. Detecte meu hardware, escolha e instale os motores ideais para o meu computador, valide que tudo está funcionando e abra a interface local para eu usar.
+```
+
+---
+
 ## Qual perfil instalar para o seu computador?
 
 Você **não precisa instalar tudo** — escolha o perfil que combina com o seu hardware:

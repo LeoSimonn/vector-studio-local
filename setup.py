@@ -3,7 +3,9 @@ Vector Studio — Instalador Interativo por Hardware
 Ajuda o usuário a escolher e instalar apenas os motores adequados ao seu PC.
 """
 
+import argparse
 import concurrent.futures
+import json
 import os
 import platform
 import shutil
@@ -166,8 +168,40 @@ def install_ai_weights(quant: str):
     print("  Consulte o README.md para aplicar o patch llama.cpp-unlimited-svg.patch (visão nativa 2048x2048).")
 
 
+def recommend_profile(hw):
+    gpu = (hw.get("gpu") or "").lower()
+    if any(k in gpu for k in ("rtx 4090", "rtx 4080", "rtx 4070", "rtx 3090", "rtx 3080", "rtx 3060", "rx 6700", "rx 6800", "rx 6900", "rx 7800", "rx 7900", "rx 9070")):
+        return "4"
+    if any(k in gpu for k in ("nvidia", "geforce", "rtx", "gtx", "radeon", "apple silicon")):
+        return "3"
+    return "2"
+
+
 def main():
+    parser = argparse.ArgumentParser(description="Vector Studio — Instalador por Hardware (interativo ou automatizado)")
+    parser.add_argument("--profile", choices=["1", "2", "3", "4", "auto"], help="Executa sem prompt interativo (1=VTracer, 2=Rustorizer+VTracer, 3=+IA Q8_0, 4=+IA BF16, auto=detectar)")
+    parser.add_argument("--check", action="store_true", help="Apenas exibe JSON com hardware detectado e motores instalados")
+    args = parser.parse_args()
+
     hw = detect_hardware()
+    exe_ext = ".exe" if hw["os"] == "Windows" else ""
+    installed = {
+        "vtracer": importlib_available("vtracer"),
+        "rustorizer": (BIN_DIR / f"rustorizer{exe_ext}").exists(),
+        "llama_server": (BIN_DIR / f"llama-server{exe_ext}").exists(),
+        "model_bf16": (MODELS_DIR / "Unlimited-SVG-BF16.gguf").exists(),
+        "model_q8": (MODELS_DIR / "Unlimited-SVG-Q8_0.gguf").exists(),
+        "mmproj_bf16": (MODELS_DIR / "mmproj-Unlimited-SVG-BF16.gguf").exists(),
+    }
+
+    if args.check:
+        print(json.dumps({
+            "hardware": hw,
+            "recommended_profile": recommend_profile(hw),
+            "installed": installed,
+        }, ensure_ascii=False, indent=2))
+        return
+
     print("=" * 62)
     print("  Vector Studio — Assistente de Instalação por Hardware")
     print("=" * 62)
@@ -175,20 +209,25 @@ def main():
     print(f"  GPU     : {hw['gpu']}")
     print(f"  Rust    : {'Instalado' if hw['has_cargo'] else 'Não encontrado (https://rustup.rs)'}")
     print("-" * 62)
-    print("\nEscolha o perfil de instalação ideal para o seu computador:\n")
-    print("  [1] Leve (Apenas VTracer)")
-    print("      Qualquer PC · sem GPU · ~50 MB · Logos simples e P&B\n")
-    print("  [2] Designer Recomendado (Rustorizer + VTracer)")
-    print("      Qualquer PC · sem GPU · ~150 MB · Logos, tipografia, gradientes e corte\n")
-    print("  [3] Completo com IA Q8_0 (Rustorizer + VTracer + IA)")
-    print("      GPU com 6 a 8 GB VRAM (NVIDIA/AMD/Apple Silicon) · ~4,0 GB\n")
-    print("  [4] Completo com IA BF16 Lossless (Rustorizer + VTracer + IA Máxima)")
-    print("      GPU com 12 GB+ VRAM · ~6,7 GB · Máxima fidelidade\n")
 
-    choice = input("Digite o número do perfil [1-4] (padrão: 2): ").strip() or "2"
-    if choice not in ("1", "2", "3", "4"):
-        print("Opção inválida.")
-        sys.exit(1)
+    if args.profile:
+        choice = recommend_profile(hw) if args.profile == "auto" else args.profile
+        print(f"\nModo automatizado selecionado: Perfil [{choice}]")
+    else:
+        rec = recommend_profile(hw)
+        print("\nEscolha o perfil de instalação ideal para o seu computador:\n")
+        print("  [1] Leve (Apenas VTracer)")
+        print("      Qualquer PC · sem GPU · ~50 MB · Logos simples e P&B\n")
+        print("  [2] Designer Recomendado (Rustorizer + VTracer)")
+        print("      Qualquer PC · sem GPU · ~150 MB · Logos, tipografia, gradientes e corte\n")
+        print("  [3] Completo com IA Q8_0 (Rustorizer + VTracer + IA)")
+        print("      GPU com 6 a 8 GB VRAM (NVIDIA/AMD/Apple Silicon) · ~4,0 GB\n")
+        print("  [4] Completo com IA BF16 Lossless (Rustorizer + VTracer + IA Máxima)")
+        print("      GPU com 12 GB+ VRAM · ~6,7 GB · Máxima fidelidade\n")
+        choice = input(f"Digite o número do perfil [1-4] (recomendado: {rec}): ").strip() or rec
+        if choice not in ("1", "2", "3", "4"):
+            print("Opção inválida.")
+            sys.exit(1)
 
     install_vtracer()
     if choice in ("2", "3", "4"):
@@ -205,6 +244,14 @@ def main():
     else:
         print("  Para iniciar:      python server.py --open-browser")
     print("=" * 62)
+
+
+def importlib_available(mod_name: str) -> bool:
+    try:
+        __import__(mod_name)
+        return True
+    except ImportError:
+        return False
 
 
 if __name__ == "__main__":
