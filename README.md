@@ -69,6 +69,17 @@ Para o motor **Unlimited-SVG (IA)** rodar na sua GPU, coloque os binários do **
 
 ---
 
+## Plugin Oficial para Figma (incluído)
+
+A pasta [`figma-plugin/`](./figma-plugin) contém um plugin pronto para vetorizar qualquer imagem direto dentro do **Figma Desktop** usando o seu servidor local:
+
+1. Inicie o Vector Studio (`iniciar.bat` ou `python server.py --manage-llama`).
+2. No **Figma Desktop**, vá em **Plugins → Development → Import plugin from manifest...**
+3. Selecione o arquivo `figma-plugin/manifest.json` dentro deste repositório.
+4. Selecione qualquer imagem ou frame no canvas, abra **Vector Studio Local**, escolha o motor (**Rustorizer**, **IA BF16** ou **VTracer**) e clique em **Vetorizar seleção** — o vetor editável é inserido automaticamente ao lado (ou substituindo a camada original).
+
+---
+
 ## Direitos Autorais e Licenças
 
 Este projeto é distribuído sob a **Licença MIT** ([LICENSE](./LICENSE)).

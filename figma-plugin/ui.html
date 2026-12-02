@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    :root {
+      --bg: #141416;
+      --surface: #1c1c1e;
+      --subtle: #242426;
+      --segment: rgba(118, 118, 128, 0.24);
+      --segment-active: #3a3a3c;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f5f7;
+      --muted: #98989d;
+      --accent: #0a84ff;
+      --accent-hover: #2491ff;
+      --green: #30d158;
+      --red: #ff453a;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12.5px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 100vh;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title { font-weight: 600; font-size: 13.5px; letter-spacing: -0.01em; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+    .status.ok .dot { background: var(--green); }
+    .status.ok { color: var(--text); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .sel-name {
+      font-weight: 600;
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sel-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--segment);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--segment-active);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    select {
+      width: 100%;
+      background: var(--subtle);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .check-row input { accent-color: var(--accent); }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .msg {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      min-height: 16px;
+    }
+    .msg.err { color: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="title">Vector Studio Local</div>
+      <div id="statusPill" class="status"><span class="dot"></span><span id="statusText">Verificando...</span></div>
+    </div>
+
+    <div class="card">
+      <div class="label">Camada selecionada</div>
+      <div id="selName" class="sel-name">Nenhuma seleção</div>
+      <div id="selMeta" class="sel-meta">Selecione uma imagem ou frame no Figma</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Motor</div>
+      <div class="segmented">
+        <button class="seg-btn active" data-engine="rustorizer">Rustorizer</button>
+        <button class="seg-btn" data-engine="ai">IA BF16</button>
+        <button class="seg-btn" data-engine="vtracer">VTracer</button>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="label">Preset</div>
+        <select id="presetSelect"></select>
+      </div>
+
+      <label id="removeBgWrap" class="check-row">
+        <input id="removeBgCheck" type="checkbox" />
+        <span>Remover fundo automaticamente</span>
+      </label>
+
+      <label class="check-row">
+        <input id="replaceCheck" type="checkbox" />
+        <span>Substituir camada original no canvas</span>
+      </label>
+    </div>
+
+    <button id="runBtn" class="btn-primary" disabled>Vetorizar seleção</button>
+    <div id="msgBox" class="msg">Conectando a http://127.0.0.1:7860...</div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:7860";
+    const el = (id) => document.getElementById(id);
+
+    const state = {
+      engine: "rustorizer",
+      hasSelection: false,
+      busy: false,
+      serverOnline: false,
+      aiReady: false,
+      rustorizerOk: false,
+      vtracerOk: false,
+    };
+
+    const presetsByEngine = {
+      rustorizer: [
+        { value: "clipart", label: "Logos e Clipart (exato)" },
+        { value: "gradient", label: "Gradientes Suaves (SVG real)" },
+        { value: "photo", label: "Foto e Ilustração Rica" },
+        { value: "line", label: "Line Art e Traço" },
+      ],
+      ai: [
+        { value: "0.0", label: "Logo / Ícone / CAD (T=0.0)" },
+        { value: "0.25", label: "Ilustração / UI (T=0.25)" },
+        { value: "0.65", label: "Foto / Cena Natural (T=0.65)" },
+      ],
+      vtracer: [
+        { value: "logo", label: "Logo e Tipografia (2× limpo)" },
+        { value: "poster", label: "Poster Colorido" },
+        { value: "bw", label: "Preto e Branco (Corte/P&B)" },
+      ],
+    };
+
+    function populatePresets() {
+      const sel = el("presetSelect");
+      sel.innerHTML = "";
+      for (const item of presetsByEngine[state.engine]) {
+        const opt = document.createElement("option");
+        opt.value = item.value;
+        opt.textContent = item.label;
+        sel.appendChild(opt);
+      }
+      el("removeBgWrap").style.display = state.engine === "rustorizer" ? "flex" : "none";
+    }
+
+    function setMsg(text, isErr = false) {
+      const m = el("msgBox");
+      m.textContent = text;
+      m.className = isErr ? "msg err" : "msg";
+    }
+
+    function updateRunButton() {
+      let engineReady = false;
+      if (state.engine === "rustorizer") engineReady = state.rustorizerOk;
+      else if (state.engine === "vtracer") engineReady = state.vtracerOk;
+      else engineReady = state.aiReady;
+      el("runBtn").disabled = !state.serverOnline || !engineReady || !state.hasSelection || state.busy;
+    }
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.engine = btn.dataset.engine;
+        populatePresets();
+        updateRunButton();
+      });
+    });
+    populatePresets();
+
+    async function checkServer() {
+      try {
+        const r = await fetch(`${API_BASE}/api/status`);
+        const d = await r.json();
+        state.serverOnline = true;
+        state.aiReady = Boolean(d.ready);
+        state.rustorizerOk = Boolean(d.rustorizer_available);
+        state.vtracerOk = Boolean(d.vtracer_available);
+        el("statusPill").className = "status ok";
+        el("statusText").textContent = d.ready ? "Online (GPU + Local)" : "Online (Local)";
+        if (!state.busy) setMsg("Servidor pronto. Selecione uma camada e clique em Vetorizar.");
+      } catch (_) {
+        state.serverOnline = false;
+        el("statusPill").className = "status";
+        el("statusText").textContent = "Offline";
+        if (!state.busy) setMsg("Inicie o Vector Studio (iniciar.bat) em 127.0.0.1:7860.", true);
+      }
+      updateRunButton();
+      setTimeout(checkServer, state.serverOnline ? 6000 : 2500);
+    }
+    checkServer();
+
+    function bytesToDataUrl(uint8Array) {
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < uint8Array.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, uint8Array.subarray(i, i + chunk));
+      }
+      return "data:image/png;base64," + btoa(bin);
+    }
+
+    function prepareForAI(dataUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 2048;
+          const c = document.createElement("canvas");
+          c.width = size;
+          c.height = size;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "rgb(127, 127, 127)";
+          ctx.fillRect(0, 0, size, size);
+
+          // Detect bright transparent logo
+          const s = document.createElement("canvas");
+          s.width = 64; s.height = 64;
+          const sctx = s.getContext("2d");
+          sctx.drawImage(img, 0, 0, 64, 64);
+          const px = sctx.getImageData(0, 0, 64, 64).data;
+          let tPx = 0, vPx = 0, lum = 0;
+          for (let i = 0; i < px.length; i += 4) {
+            if (px[i + 3] < 245) tPx++;
+            if (px[i + 3] > 40) { vPx++; lum += 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]; }
+          }
+          const darkBg = tPx > 80 && vPx > 0 && (lum / vPx) > 185;
+
+          const scale = Math.min(size / img.width, size / img.height);
+          const nw = Math.round(img.width * scale);
+          const nh = Math.round(img.height * scale);
+          const ox = Math.floor((size - nw) / 2);
+          const oy = Math.floor((size - nh) / 2);
+          ctx.fillStyle = darkBg ? "#111827" : "#ffffff";
+          ctx.fillRect(ox, oy, nw, nh);
+          ctx.drawImage(img, ox, oy, nw, nh);
+          resolve(c.toDataURL("image/png"));
+        };
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+    }
+
+    async function vectorizePng(dataUrl, layerName) {
+      const preset = el("presetSelect").value;
+      const replaceOriginal = el("replaceCheck").checked;
+
+      try {
+        let svg = "";
+        if (state.engine === "rustorizer") {
+          setMsg("Vetorizando com Rustorizer...");
+          const res = await fetch(`${API_BASE}/api/rustorizer`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              image: dataUrl,
+              preset,
+              algorithm: "overlap",
+              remove_background: el("removeBgCheck").checked,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          svg = data.svg;
+        } else if (state.engine === "vtracer") {
+          setMsg("Vetorizando com VTracer...");
+          const res = await fetch(`${API_BASE}/api/vtracer`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              image: dataUrl,
+              preset,
+              clean_edges: preset !== "poster",
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          svg = data.svg;
+        } else {
+          setMsg("IA BF16 analisando imagem 2048×2048 (~25–45s)...");
+          const prepared = await prepareForAI(dataUrl);
+          const temp = Number(preset);
+          const res = await fetch(`${API_BASE}/v1/chat/completions`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: "Unlimited-SVG",
+              stream: false,
+              temperature: temp,
+              top_p: temp === 0 ? 1.0 : 0.95,
+              top_k: 0,
+              min_p: 0,
+              repeat_penalty: 1.0,
+              dry_multiplier: temp >= 0.5 ? 0.5 : 0.0,
+              max_tokens: 30000,
+              messages: [{
+                role: "user",
+                content: [
+                  { type: "image_url", image_url: { url: prepared } },
+                  { type: "text", text: " SVG:" },
+                ],
+              }],
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+          const content = data.choices?.[0]?.message?.content || "";
+          const m = content.match(/<svg\b[\s\S]*?<\/svg>/i);
+          if (!m) throw new Error("A IA não retornou uma tag <svg> completa.");
+          svg = m[0];
+        }
+
+        setMsg("Inserindo vetor no canvas...");
+        parent.postMessage({ pluginMessage: { type: "insert-svg", svg, name: layerName, replaceOriginal } }, "*");
+      } catch (err) {
+        state.busy = false;
+        updateRunButton();
+        setMsg(err.message || String(err), true);
+      }
+    }
+
+    el("runBtn").addEventListener("click", () => {
+      if (state.busy) return;
+      state.busy = true;
+      updateRunButton();
+      setMsg("Exportando seleção do Figma...");
+      parent.postMessage({ pluginMessage: { type: "export-selection" } }, "*");
+    });
+
+    window.onmessage = (event) => {
+      const msg = event.data?.pluginMessage;
+      if (!msg) return;
+      if (msg.type === "selection") {
+        state.hasSelection = Boolean(msg.hasSelection);
+        if (msg.hasSelection) {
+          el("selName").textContent = msg.name;
+          el("selMeta").textContent = `${msg.width} × ${msg.height}px · ${msg.nodeType}`;
+        } else {
+          el("selName").textContent = "Nenhuma seleção";
+          el("selMeta").textContent = "Selecione uma imagem ou frame no Figma";
+        }
+        updateRunButton();
+      } else if (msg.type === "exported-png") {
+        const dataUrl = bytesToDataUrl(new Uint8Array(msg.bytes));
+        vectorizePng(dataUrl, msg.name);
+      } else if (msg.type === "insert-done") {
+        state.busy = false;
+        updateRunButton();
+        setMsg("Pronto! Vetor inserido no canvas.");
+      } else if (msg.type === "error") {
+        state.busy = false;
+        updateRunButton();
+        setMsg(msg.message, true);
+      }
+    };
+  </script>
+</body>
+</html>

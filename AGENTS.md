@@ -106,4 +106,5 @@ Verify health & endpoints before reporting done to the user:
 - `setup.py` — Interactive & non-interactive (`--profile`, `--check`) installer.
 - `index.html`, `static/styles.css`, `static/app.js` — Dark-mode-default Apple HIG studio UI + built-in **Guia e Casos de Uso** tab.
 - `llama.cpp-unlimited-svg.patch` — Patch by Xylolabs (MIT) enabling 2048×2048 single-view vision in `llama.cpp` `mtmd`.
+- `figma-plugin/` — Ready-to-import Figma Desktop plugin (`manifest.json`, `code.js`, `ui.html`) that talks to `http://127.0.0.1:7860` via CORS.
 - `THIRD_PARTY_LICENSES.md` — Full MIT license attributions for all bundled/integrated engines.

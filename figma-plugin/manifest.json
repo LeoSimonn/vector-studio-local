@@ -1,0 +1,16 @@
+{
+  "name": "Vector Studio Local",
+  "id": "vector-studio-local-plugin",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": [
+      "http://127.0.0.1:7860",
+      "http://localhost:7860"
+    ],
+    "reasoning": "Comunica-se apenas com o servidor local Vector Studio rodando em 127.0.0.1:7860."
+  }
+}

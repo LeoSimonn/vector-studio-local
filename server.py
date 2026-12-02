@@ -165,9 +165,21 @@ class StudioHandler(BaseHTTPRequestHandler):
         sys.stdout.write(f"[ui] {self.address_string()} - {format % args}\n")
         sys.stdout.flush()
 
+    def _send_cors_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._send_cors_headers()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def _send_json(self, status_code, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status_code)
+        self._send_cors_headers()
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
@@ -452,6 +464,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             is_sse = "text/event-stream" in content_type.lower()
 
             self.send_response(resp.status)
+            self._send_cors_headers()
             self.send_header("Content-Type", content_type)
             self.send_header("Cache-Control", "no-cache")
             if is_sse:
