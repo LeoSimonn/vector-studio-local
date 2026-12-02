@@ -69,14 +69,16 @@ Para o motor **Unlimited-SVG (IA)** rodar na sua GPU, coloque os binários do **
 
 ---
 
-## Plugin Oficial para Figma (incluído)
+## Plugins para Figma (2 versões incluídas)
 
-A pasta [`figma-plugin/`](./figma-plugin) contém um plugin pronto para vetorizar qualquer imagem direto dentro do **Figma Desktop** usando o seu servidor local:
+### 1. Plugin 100% Offline em WebAssembly — Pronto para Figma Community ([`figma-plugin-standalone/`](./figma-plugin-standalone))
+- **Não precisa de servidor nem de internet** (`allowedDomains: ["none"]`) — o motor **Rustorizer** completo roda embutido em WebAssembly dentro do próprio Figma (535 KB).
+- Funciona no **Figma Desktop e Figma Web** e pode ser publicado **publicamente na Figma Community**.
+- **Como testar / publicar:** no Figma Desktop, vá em **Plugins → Development → Import plugin from manifest...** e selecione `figma-plugin-standalone/manifest.json`. Para publicar na loja, clique nos `...` do plugin → **Publish...**
 
-1. Inicie o Vector Studio (`iniciar.bat` ou `python server.py --manage-llama`).
-2. No **Figma Desktop**, vá em **Plugins → Development → Import plugin from manifest...**
-3. Selecione o arquivo `figma-plugin/manifest.json` dentro deste repositório.
-4. Selecione qualquer imagem ou frame no canvas, abra **Vector Studio Local**, escolha o motor (**Rustorizer**, **IA BF16** ou **VTracer**) e clique em **Vetorizar seleção** — o vetor editável é inserido automaticamente ao lado (ou substituindo a camada original).
+### 2. Plugin Local Completo com IA ([`figma-plugin/`](./figma-plugin))
+- Conecta em `http://localhost:7860` para usar todos os **3 motores** (**Rustorizer**, **IA BF16 `baidu/Unlimited-SVG`** e **VTracer**) direto do Figma Desktop.
+- Importe `figma-plugin/manifest.json` via **Plugins → Development → Import plugin from manifest...** com o servidor local (`iniciar.bat`) rodando.
 
 ---
 

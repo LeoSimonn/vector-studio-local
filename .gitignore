@@ -3,6 +3,7 @@ bin/
 models/
 llama-src/
 rustorizer-src/
+wasm-build/
 *.gguf
 *.gguf.part
 *.safetensors
