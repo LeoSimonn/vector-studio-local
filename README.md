@@ -1,10 +1,32 @@
 # Vector Studio — Vetorização Local para Designers
 
+<p align="center">
+  <img src="./static/icon.svg" alt="Vector Studio Icon" width="96" />
+</p>
+
 Aplicação web **100% local, gratuita e open source** para converter PNG, JPG e WebP em arquivos **SVG editáveis**, reunindo **3 motores complementares** em uma interface limpa e direta:
 
 - **Rustorizer** ([dqev/rustorizer](https://github.com/dqev/rustorizer)) — motor determinístico em Rust com limpeza de anti-aliasing via Markov Random Field (MRF), zero frestas entre cores, detecção de gradientes SVG reais e remoção de fundo opcional. Ideal para **logos, tipografia, ícones e artes com degradê**.
 - **Unlimited-SVG (IA · `baidu/Unlimited-SVG`)** — modelo multimodal (visão nativa 2048×2048) rodando localmente via `llama.cpp` (Vulkan / CUDA / Metal). Ideal para **ilustrações, cenas naturais e SVGs com camadas semânticas nomeadas**.
 - **VTracer** ([visioncortex/vtracer](https://github.com/visioncortex/vtracer)) — vetorização ultrarrápida com limpeza 2× de bordas e modo binário P&B para **silhuetas, carimbos e corte laser**.
+
+---
+
+## Demonstração e Capturas de Tela
+
+### Fluxo completo na versão Web (Rustorizer, Contorno, Zoom e Comparador)
+
+![Tutorial Vector Studio Web](./docs/media/tutorial-web-studio.gif)
+
+*(Versão em vídeo MP4: [tutorial-web-studio.mp4](./docs/media/tutorial-web-studio.mp4))*
+
+| Estúdio Lado a Lado (Logo Transparente) | Modo Contorno (Wireframe) + Zoom |
+| :---: | :---: |
+| ![Estúdio Lado a Lado](./docs/media/01-studio-rustorizer-logo.png) | ![Modo Contorno e Zoom](./docs/media/02-studio-wireframe-zoom.png) |
+
+| Comparador Slider com Zoom (Gradiente Real) | Guia Integrado & Assistente de Hardware |
+| :---: | :---: |
+| ![Comparador Slider](./docs/media/03-studio-compare-gradient.png) | ![Guia e Casos de Uso](./docs/media/04-guide-use-cases.png) |
 
 ---
 

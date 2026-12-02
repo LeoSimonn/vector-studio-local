@@ -121,17 +121,13 @@ header {
   min-width: 0;
 }
 .brand-mark {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 7px;
-  background: var(--text);
-  color: var(--surface);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   flex-shrink: 0;
+  object-fit: contain;
 }
-.brand-mark svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
 .brand-name {
   font-weight: 600;
   font-size: 14px;
