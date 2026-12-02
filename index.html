@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vector Studio — Vetorização Local</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 19L12 5l8 14H4z"/><circle cx="12" cy="14" r="2.2"/></svg>
+        </div>
+        <span class="brand-name">Vector Studio</span>
+        <span class="brand-version">Local</span>
+      </div>
+
+      <nav class="segmented" aria-label="Navegação principal">
+        <button class="seg-btn active" data-page="studio">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></svg>
+          Estúdio
+        </button>
+        <button class="seg-btn" data-page="guide">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Guia e Casos de Uso
+        </button>
+      </nav>
+
+      <div class="header-right">
+        <button id="themeBtn" class="icon-btn" title="Alternar tema claro / escuro" aria-label="Alternar tema">
+          <svg id="themeIcon" class="ic" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="shortcutsBtn" class="icon-btn" title="Atalhos de teclado" aria-label="Atalhos de teclado">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .8c0 1.7-2.5 2-2.5 3.7"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+        </button>
+        <div id="statusPill" class="status-pill" title="Clique para ver logs do servidor">
+          <span class="status-dot"></span>
+          <span id="statusText">Conectando...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================== PAGE 1: STUDIO ===================== -->
+    <section id="page-studio" class="page-view active">
+      <aside>
+        <div>
+          <div class="section-header">
+            <h2 class="section-title">Imagem</h2>
+            <button id="openGuideQuick" class="link-subtle">Ver exemplos</button>
+          </div>
+          <div id="dropzone" class="dropzone">
+            <input id="fileInput" type="file" accept="image/*" />
+            <div class="dropzone-ic">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <p>Solte uma imagem ou cole</p>
+            <span>PNG, JPG, WebP · Ctrl+V direto do Figma</span>
+          </div>
+
+          <div id="thumbCard" class="thumb-card">
+            <img id="thumbImg" alt="Miniatura" />
+            <div class="thumb-meta">
+              <div id="thumbName" class="name">—</div>
+              <div id="thumbDims" class="dims">—</div>
+            </div>
+            <button id="clearImgBtn" class="icon-btn" title="Remover imagem" aria-label="Remover imagem">
+              <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div id="smartHint" class="smart-hint">
+            <div id="smartHintText"></div>
+            <button id="smartHintAction" type="button"></button>
+          </div>
+
+          <div class="samples-row">
+            <button class="sample-btn" data-sample="whitelogo">Logo Branca</button>
+            <button class="sample-btn" data-sample="icon">Gradiente</button>
+            <button class="sample-btn" data-sample="landscape">Paisagem</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-header">
+            <h2 class="section-title">Motor</h2>
+          </div>
+          <div class="engine-segmented" role="tablist">
+            <button class="seg-btn active" id="engineRustorizerBtn" data-engine="rustorizer">Rustorizer</button>
+            <button class="seg-btn" id="engineAiBtn" data-engine="ai">IA BF16</button>
+            <button class="seg-btn" id="engineVtracerBtn" data-engine="vtracer">VTracer</button>
+          </div>
+          <p id="engineCaption" class="engine-caption">Traçado geométrico preciso com gradientes SVG reais e limpeza MRF de bordas.</p>
+        </div>
+
+        <!-- Rustorizer Presets -->
+        <div id="rustorizerControls">
+          <div class="section-header">
+            <h2 class="section-title">Modo Rustorizer</h2>
+          </div>
+          <div class="presets">
+            <button class="preset-btn rz-preset active" data-rz="clipart">
+              <div>
+                <strong>Logos e Clipart</strong>
+                <small>Bordas nítidas, zero frestas e formas geométricas</small>
+              </div>
+              <span class="preset-tag">clipart</span>
+            </button>
+            <button class="preset-btn rz-preset" data-rz="gradient">
+              <div>
+                <strong>Gradientes Suaves</strong>
+                <small>Reconstrói degradês como gradientes SVG reais</small>
+              </div>
+              <span class="preset-tag">gradient</span>
+            </button>
+            <button class="preset-btn rz-preset" data-rz="photo">
+              <div>
+                <strong>Foto e Ilustração Rica</strong>
+                <small>Mais camadas de cor e suavização orgânica</small>
+              </div>
+              <span class="preset-tag">photo</span>
+            </button>
+            <button class="preset-btn rz-preset" data-rz="line">
+              <div>
+                <strong>Line Art e Traço</strong>
+                <small>Desenhos lineares, rascunhos e contornos</small>
+              </div>
+              <span class="preset-tag">line</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Presets -->
+        <div id="aiControls" style="display:none;">
+          <div class="section-header">
+            <h2 class="section-title">Estilo da IA</h2>
+          </div>
+          <div class="presets">
+            <button class="preset-btn active" data-preset="cad">
+              <div>
+                <strong>Logo, Ícone e CAD</strong>
+                <small>Determinístico, geometria limpa e camadas nomeadas</small>
+              </div>
+              <span class="preset-tag">T=0.0</span>
+            </button>
+            <button class="preset-btn" data-preset="art">
+              <div>
+                <strong>Ilustração e Interface</strong>
+                <small>Equilíbrio entre fidelidade e fluidez</small>
+              </div>
+              <span class="preset-tag">T=0.25</span>
+            </button>
+            <button class="preset-btn" data-preset="photo">
+              <div>
+                <strong>Foto e Cena Natural</strong>
+                <small>Traços orgânicos com proteção anti-loop</small>
+              </div>
+              <span class="preset-tag">T=0.65</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VTracer Presets -->
+        <div id="vtracerControls" style="display:none;">
+          <div class="section-header">
+            <h2 class="section-title">Modo VTracer</h2>
+          </div>
+          <div class="presets">
+            <button class="preset-btn vt-preset active" data-vt="logo">
+              <div>
+                <strong>Logo e Tipografia</strong>
+                <small>Limpeza 2× de anti-aliasing · transparência real</small>
+              </div>
+              <span class="preset-tag">logo</span>
+            </button>
+            <button class="preset-btn vt-preset" data-vt="poster">
+              <div>
+                <strong>Poster Colorido</strong>
+                <small>Cores chapadas em camadas empilhadas</small>
+              </div>
+              <span class="preset-tag">poster</span>
+            </button>
+            <button class="preset-btn vt-preset" data-vt="bw">
+              <div>
+                <strong>Preto e Branco</strong>
+                <small>Silhuetas, carimbos e corte laser</small>
+              </div>
+              <span class="preset-tag">bw</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Rustorizer Advanced -->
+        <details class="advanced" id="rzAdvanced">
+          <summary>Ajustes do Rustorizer</summary>
+          <label class="checkbox-row">
+            <input id="rzRemoveBg" type="checkbox" />
+            <span>Remover fundo automaticamente</span>
+          </label>
+          <div class="field">
+            <div class="field-label"><span>Algoritmo de camadas</span></div>
+            <select id="rzAlgorithm">
+              <option value="overlap" selected>Overlap (empilhado · sem frestas)</option>
+              <option value="no-overlap">No-Overlap (recortado · sem sobreposição)</option>
+            </select>
+          </div>
+        </details>
+
+        <!-- AI Advanced -->
+        <details class="advanced" id="aiAdvanced" style="display:none;">
+          <summary>Ajustes da IA</summary>
+          <div class="field">
+            <div class="field-label"><span>Temperatura</span><code id="tempVal">0.00</code></div>
+            <input id="tempInput" type="range" min="0" max="1" step="0.05" value="0" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Máximo de tokens</span><code id="maxTokensVal">30000</code></div>
+            <input id="maxTokensInput" type="range" min="2048" max="31500" step="500" value="30000" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Top-P</span><code id="topPVal">1.00</code></div>
+            <input id="topPInput" type="range" min="0.5" max="1" step="0.05" value="1" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Canvas de entrada</span></div>
+            <select id="padMode">
+              <option value="pad2048" selected>Pad cinza 2048×2048 (nativo)</option>
+              <option value="pad1024">Pad cinza 1024×1024</option>
+              <option value="fit2048">Sem pad cinza (máx. 2048px)</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Fundo de transparência</span></div>
+            <select id="alphaBgMode">
+              <option value="auto" selected>Automático (detecta logo clara)</option>
+              <option value="white">Branco (#ffffff)</option>
+              <option value="dark">Escuro (#111827)</option>
+              <option value="gray">Cinza neutro (#7f7f7f)</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Prompt</span></div>
+            <input id="promptInput" type="text" value=" SVG:" />
+          </div>
+          <label class="checkbox-row">
+            <input id="antiLoopCheck" type="checkbox" />
+            <span>Anti-loop leve (fotos e gradientes)</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="livePreviewCheck" type="checkbox" checked />
+            <span>Pré-visualização ao vivo durante streaming</span>
+          </label>
+        </details>
+
+        <!-- VTracer Advanced -->
+        <details class="advanced" id="vtAdvanced" style="display:none;">
+          <summary>Ajustes do VTracer</summary>
+          <label class="checkbox-row">
+            <input id="vtCleanEdges" type="checkbox" checked />
+            <span>Limpar bordas anti-aliasing + supersampling 2×</span>
+          </label>
+          <div class="field">
+            <div class="field-label"><span>Filtro de ruído</span><code id="vtSpeckleVal">4</code></div>
+            <input id="vtSpeckle" type="range" min="0" max="16" step="1" value="4" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Precisão de cor</span><code id="vtColorVal">6</code></div>
+            <input id="vtColor" type="range" min="3" max="8" step="1" value="6" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Limiar de cantos</span><code id="vtCornerVal">60</code></div>
+            <input id="vtCorner" type="range" min="20" max="120" step="5" value="60" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Hierarquia</span></div>
+            <select id="vtHierarchical">
+              <option value="stacked" selected>Empilhado (sem frestas)</option>
+              <option value="cutout">Recortado (sem sobreposição)</option>
+            </select>
+          </div>
+        </details>
+
+        <div class="actions-col">
+          <div class="actions-row">
+            <button id="generateBtn" class="btn btn-primary" disabled>Vetorizar com Rustorizer</button>
+            <button id="stopBtn" class="btn btn-danger" style="display:none;">Parar</button>
+          </div>
+          <div class="shortcut-note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> vetorizar · <kbd>Ctrl</kbd>+<kbd>V</kbd> colar</div>
+        </div>
+      </aside>
+
+      <main class="studio-main">
+        <div class="toolbar">
+          <div class="segmented">
+            <button class="seg-btn tab-btn active" data-view="split">Lado a Lado</button>
+            <button class="seg-btn tab-btn" data-view="compare">Comparar</button>
+            <button class="seg-btn tab-btn" data-view="inspect">Inspecionar</button>
+            <button class="seg-btn tab-btn" data-view="code">Código</button>
+          </div>
+
+          <div class="stats">
+            <span>Motor <strong id="statEngine">—</strong></span>
+            <span>Tempo <strong id="statTime">0.0s</strong></span>
+            <span>Shapes <strong id="statShapes">0</strong></span>
+            <span id="statTokensWrap" style="display:none;">Tokens <strong id="statTokens">0</strong> · <strong id="statSpeed">—</strong></span>
+          </div>
+
+          <div class="toolbar-right">
+            <button id="copyBtn" class="btn btn-sm" disabled title="Copia o SVG pronto para colar direto no Figma">
+              <svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copiar p/ Figma
+            </button>
+            <button id="downloadBtn" class="btn btn-sm" disabled>
+              <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Baixar .svg
+            </button>
+          </div>
+        </div>
+        <div id="progressBar" class="progress-bar"></div>
+
+        <div class="stage">
+          <!-- View 1: Split -->
+          <div id="view-split" class="view-panel active">
+            <div class="split-shell">
+              <div class="split-zoom-bar">
+                <div class="zoom-group">
+                  <span class="zoom-title">Zoom</span>
+                  <button id="splitZoomOutBtn" class="btn btn-sm" title="Diminuir zoom">−</button>
+                  <input id="splitZoomRange" type="range" min="100" max="800" step="10" value="100" style="width:140px;" />
+                  <button id="splitZoomInBtn" class="btn btn-sm" title="Aumentar zoom">+</button>
+                  <button id="splitZoomResetBtn" class="btn btn-sm" title="Ajustar à tela (duplo clique)"><code id="splitZoomLabel">100%</code></button>
+                </div>
+                <div class="zoom-group">
+                  <button id="syncPanBtn" class="btn btn-sm btn-active" title="Sincronizar zoom e pan entre Original e SVG">Sincronizar Pan</button>
+                  <span class="zoom-hint">Roda do mouse: zoom · Arrastar: mover · Duplo clique: ajustar</span>
+                </div>
+              </div>
+
+              <div class="split-grid">
+                <div class="canvas-card">
+                  <div class="canvas-card-header">
+                    <span>Original</span>
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:500;">
+                      <input id="showPreparedToggle" type="checkbox" style="accent-color:var(--accent);" />
+                      <span>Canvas da IA</span>
+                    </label>
+                  </div>
+                  <div class="canvas-viewport bg-checker" id="inputViewport">
+                    <div class="empty-state" id="inputEmpty">
+                      <div class="empty-ic">
+                        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                      </div>
+                      <p>Arraste uma imagem na barra lateral, cole com <strong>Ctrl+V</strong> ou abra <strong>Guia e Casos de Uso</strong> para testar exemplos prontos.</p>
+                    </div>
+                    <img id="inputPreviewImg" style="display:none;" alt="Imagem de entrada" draggable="false" />
+                  </div>
+                </div>
+
+                <div class="canvas-card">
+                  <div class="canvas-card-header">
+                    <span id="svgCardTitle">Vetor SVG</span>
+                    <div style="display:flex;gap:4px;align-items:center;">
+                      <button id="wireframeSplitBtn" class="btn btn-sm" title="Modo Contorno (Wireframe)">Contorno</button>
+                      <button class="btn btn-sm bg-switch" data-bg="bg-checker">Grade</button>
+                      <button class="btn btn-sm bg-switch" data-bg="bg-white">Claro</button>
+                      <button class="btn btn-sm bg-switch" data-bg="bg-dark">Escuro</button>
+                    </div>
+                  </div>
+                  <div class="canvas-viewport bg-checker" id="svgViewport">
+                    <div class="empty-state" id="svgEmpty">
+                      <div class="empty-ic">
+                        <svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 14H4L12 3z"/></svg>
+                      </div>
+                      <p>O resultado vetorial será exibido aqui pronto para inspecionar, copiar ou baixar.</p>
+                    </div>
+                    <img id="svgPreviewImg" style="display:none;" alt="SVG gerado" draggable="false" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- View 2: Compare Slider -->
+          <div id="view-compare" class="view-panel">
+            <div class="compare-wrap">
+              <div class="split-zoom-bar" style="width: min(820px, 100%);">
+                <div class="zoom-group">
+                  <span class="zoom-title">Zoom</span>
+                  <button id="cmpZoomOutBtn" class="btn btn-sm" title="Diminuir zoom">−</button>
+                  <input id="cmpZoomRange" type="range" min="100" max="800" step="10" value="100" style="width:130px;" />
+                  <button id="cmpZoomInBtn" class="btn btn-sm" title="Aumentar zoom">+</button>
+                  <button id="cmpZoomResetBtn" class="btn btn-sm" title="Ajustar à tela (duplo clique)"><code id="cmpZoomLabel">100%</code></button>
+                </div>
+                <div class="zoom-group">
+                  <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;color:var(--text-secondary);">
+                    <input id="compareUsePrepared" type="checkbox" style="accent-color:var(--accent);" />
+                    <span>Canvas IA</span>
+                  </label>
+                  <button class="btn btn-sm cmp-bg" data-bg="bg-checker">Grade</button>
+                  <button class="btn btn-sm cmp-bg" data-bg="bg-white">Claro</button>
+                  <button class="btn btn-sm cmp-bg" data-bg="bg-dark">Escuro</button>
+                </div>
+              </div>
+              <div class="compare-box bg-checker" id="compareBox">
+                <span class="compare-label left">ORIGINAL</span>
+                <span class="compare-label right">SVG</span>
+                <div class="compare-layer" id="compareBaseLayer">
+                  <img id="compareBaseImg" alt="Base" draggable="false" />
+                </div>
+                <div class="compare-overlay" id="compareOverlay" style="clip-path: inset(0 0 0 50%);">
+                  <div class="compare-layer" id="compareSvgLayer">
+                    <img id="compareSvgImg" alt="SVG" draggable="false" />
+                  </div>
+                </div>
+                <div class="compare-divider-hit" id="compareDividerHit" style="left: 50%;" title="Arraste para comparar Original vs SVG">
+                  <div class="compare-divider"></div>
+                  <div class="compare-handle">
+                    <svg class="ic" viewBox="0 0 24 24"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="zoom-hint">Arraste a barra central para comparar · Roda do mouse: zoom · Arraste fora da barra para mover · Duplo clique: 100%</div>
+            </div>
+          </div>
+
+          <!-- View 3: Inspect SVG -->
+          <div id="view-inspect" class="view-panel">
+            <div class="inspect-wrap">
+              <div class="inspect-controls">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span style="font-size:12px;color:var(--text-secondary);margin-right:2px;">Zoom</span>
+                  <button id="zoomOutBtn" class="btn btn-sm">−</button>
+                  <input id="zoomRange" type="range" min="30" max="800" value="100" style="width:150px;" />
+                  <button id="zoomInBtn" class="btn btn-sm">+</button>
+                  <button id="zoomResetBtn" class="btn btn-sm"><code id="zoomLabel">100%</code></button>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button id="wireframeInspectBtn" class="btn btn-sm">Modo Contorno</button>
+                  <button class="btn btn-sm inspect-bg" data-bg="bg-checker">Grade</button>
+                  <button class="btn btn-sm inspect-bg" data-bg="bg-white">Claro</button>
+                  <button class="btn btn-sm inspect-bg" data-bg="bg-dark">Escuro</button>
+                </div>
+              </div>
+              <div id="inspectStage" class="inspect-stage bg-checker">
+                <img id="inspectSvgImg" style="display:none;width:540px;" alt="Inspeção SVG" />
+                <div id="inspectEmpty" class="empty-state">
+                  <p>Gere um SVG para inspecionar curvas com zoom e modo contorno.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- View 4: Code -->
+          <div id="view-code" class="view-panel">
+            <div class="code-wrap">
+              <div class="code-meta">
+                <span id="codeStats">Nenhum código gerado ainda.</span>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input id="showRawOutput" type="checkbox" style="accent-color:var(--accent);" />
+                  <span>Saída bruta</span>
+                </label>
+              </div>
+              <pre id="codeBox" class="code-box">&lt;!-- O código SVG aparecerá aqui --&gt;</pre>
+            </div>
+          </div>
+        </div>
+
+        <div id="historyBar" class="history-bar">
+          <span class="history-label">Histórico</span>
+        </div>
+      </main>
+    </section>
+
+    <!-- ===================== PAGE 2: GUIDE & USE CASES ===================== -->
+    <section id="page-guide" class="page-view">
+      <div class="guide-container">
+        <div class="guide-hero">
+          <div>
+            <div class="guide-eyebrow">Manual do Estúdio · 100% Local</div>
+            <h1>Vetorização de precisão para designers.</h1>
+            <p>
+              Três motores locais reunidos em uma única ferramenta: <strong>Rustorizer</strong> para logos e gradientes exatos, <strong>Unlimited-SVG (IA)</strong> para ilustrações e camadas semânticas, e <strong>VTracer</strong> para silhuetas e corte. Sem nuvem, sem assinaturas e sem limites.
+            </p>
+          </div>
+          <button id="guideBackStudioBtn" class="btn btn-primary" style="flex:0;">Abrir Estúdio</button>
+        </div>
+
+        <div class="guide-section" id="setupAssistantSection">
+          <h2>Instalação e escolha de motores por hardware</h2>
+          <p class="lead">Veja quais motores já estão ativos na sua máquina e descubra qual perfil se adapta melhor ao seu computador.</p>
+
+          <div class="setup-status-grid" id="setupStatusGrid">
+            <div class="setup-status-card" id="cardStatusRustorizer">
+              <div class="setup-status-top">
+                <strong>Rustorizer</strong>
+                <span class="badge-state" id="badgeRustorizer">Verificando...</span>
+              </div>
+              <p>Logos, tipografia, gradientes SVG reais e remoção de fundo. Roda em qualquer CPU.</p>
+            </div>
+            <div class="setup-status-card" id="cardStatusVtracer">
+              <div class="setup-status-top">
+                <strong>VTracer</strong>
+                <span class="badge-state" id="badgeVtracer">Verificando...</span>
+              </div>
+              <p>Vetorização ultrarrápida em Rust para silhuetas, P&amp;B e corte. Roda em qualquer CPU.</p>
+            </div>
+            <div class="setup-status-card" id="cardStatusAi">
+              <div class="setup-status-top">
+                <strong>Unlimited-SVG (IA)</strong>
+                <span class="badge-state" id="badgeAi">Verificando...</span>
+              </div>
+              <p>Modelo neural baidu/Unlimited-SVG 2048px para ilustrações e fotos. Recomendado GPU 6 GB+ VRAM.</p>
+            </div>
+          </div>
+
+          <div class="hw-wizard">
+            <div class="hw-controls">
+              <div class="field" style="margin:0;">
+                <div class="field-label"><span>Seu Sistema Operacional</span></div>
+                <select id="hwOsSelect">
+                  <option value="windows" selected>Windows 10 / 11</option>
+                  <option value="macos">macOS (Apple Silicon M1–M4)</option>
+                  <option value="linux">Linux (x86-64)</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0;">
+                <div class="field-label"><span>Sua Placa de Vídeo (GPU / VRAM)</span></div>
+                <select id="hwGpuSelect">
+                  <option value="none">Sem GPU dedicada (notebook / integrada)</option>
+                  <option value="mid" selected>GPU 6–8 GB VRAM (NVIDIA, AMD ou Mac 16 GB)</option>
+                  <option value="high">GPU 12 GB+ VRAM (RX 6700 XT, RTX 3060/4070+, Mac 24 GB+)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="hw-result" id="hwResult">
+              <div class="hw-result-head">
+                <div>
+                  <div class="guide-eyebrow" id="hwProfileTag" style="margin-bottom:4px;">Perfil Recomendado</div>
+                  <h3 id="hwProfileTitle" style="margin:0 0 4px;font-size:16px;">—</h3>
+                  <p id="hwProfileDesc" style="margin:0;color:var(--text-secondary);font-size:13px;">—</p>
+                </div>
+                <button id="copySetupCmdBtn" class="btn btn-sm">Copiar comando</button>
+              </div>
+              <pre id="hwCommandBox" class="hw-cmd"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <h2>Fluxo em 4 passos</h2>
+          <p class="lead">Do print na área de transferência até o vetor editável no Figma ou Illustrator.</p>
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-num">01</div>
+              <h3>Envie ou cole (Ctrl+V)</h3>
+              <p>Arraste PNG, JPG ou WebP — ou copie qualquer arte do Figma ou navegador e pressione <strong>Ctrl+V</strong>.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">02</div>
+              <h3>Escolha o motor</h3>
+              <p><strong>Rustorizer</strong> para logos, tipografia e gradientes fiéis; <strong>IA BF16</strong> para ilustrações e fotos; <strong>VTracer</strong> para P&amp;B rápido.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">03</div>
+              <h3>Inspecione as curvas</h3>
+              <p>Use o <strong>Slider</strong> e o <strong>Modo Contorno</strong> (estilo Ctrl+Y do Illustrator) para conferir a limpeza dos paths antes de exportar.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">04</div>
+              <h3>Cole direto no Figma</h3>
+              <p>Clique em <strong>Copiar p/ Figma</strong> e dê <strong>Ctrl+V</strong> no seu canvas, ou baixe o <code>.svg</code> para Illustrator, Corel ou Canva.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <h2>Qual motor escolher</h2>
+          <p class="lead">Guia rápido para acertar a configuração de primeira em cada tipo de projeto.</p>
+          <div class="matrix-wrap">
+            <table class="matrix">
+              <thead>
+                <tr>
+                  <th>Tipo de Arte</th>
+                  <th>Motor Ideal</th>
+                  <th>Preset</th>
+                  <th>Resultado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Logos, marcas e tipografia</strong></td>
+                  <td><span class="engine-chip primary">Rustorizer</span></td>
+                  <td>Logos e Clipart</td>
+                  <td>Resolve anti-aliasing via MRF, mantém proporção original, zero frestas e letras 100% fiéis.</td>
+                </tr>
+                <tr>
+                  <td><strong>Ícones e artes com degradê</strong></td>
+                  <td><span class="engine-chip primary">Rustorizer</span></td>
+                  <td>Gradientes Suaves</td>
+                  <td>Detecta transições suaves e reconstrói como gradientes SVG reais em vez de faixas fatiadas.</td>
+                </tr>
+                <tr>
+                  <td><strong>Ilustrações e camadas nomeadas</strong></td>
+                  <td><span class="engine-chip">IA BF16</span></td>
+                  <td>Ilustração (T=0.25)</td>
+                  <td>Reconhece objetos inteiros e gera grupos semânticos (<code>&lt;g id="..."&gt;</code>) fáceis de editar.</td>
+                </tr>
+                <tr>
+                  <td><strong>Fotos e cenas naturais</strong></td>
+                  <td><span class="engine-chip">IA BF16</span> ou <span class="engine-chip primary">Rustorizer</span></td>
+                  <td>IA Foto (T=0.65) · ou Rustorizer Photo</td>
+                  <td>A IA cria vetorização artística orgânica; o Rustorizer preserva fidelidade fotográfica em camadas.</td>
+                </tr>
+                <tr>
+                  <td><strong>Carimbos, silhuetas e corte laser</strong></td>
+                  <td><span class="engine-chip">VTracer</span> ou <span class="engine-chip primary">Rustorizer</span></td>
+                  <td>VTracer P&amp;B · ou Rustorizer Line</td>
+                  <td>Contornos limpos em 1 cor prontos para plotter de recorte, serigrafia ou gravação.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="guide-section">
+          <h2>Casos de uso e exemplos interativos</h2>
+          <p class="lead">Clique em <strong>Testar no Estúdio</strong> para carregar a imagem com o motor e preset ideais já selecionados.</p>
+          <div id="examplesGrid" class="examples-grid"></div>
+        </div>
+
+        <div class="guide-section">
+          <h2>Dicas para o dia a dia</h2>
+          <p class="lead">Atalhos e cuidados práticos para Figma, Illustrator, CorelDRAW e gráfica.</p>
+          <div class="tips-grid">
+            <div class="tip-card">
+              <h3>Colar direto no Figma</h3>
+              <p>Use <strong>Copiar p/ Figma</strong> e dê <strong>Ctrl+V</strong> no canvas. O SVG chega agrupado com todos os paths, cores e gradientes editáveis.</p>
+            </div>
+            <div class="tip-card">
+              <h3>Inspeção em Modo Contorno</h3>
+              <p>Ative <strong>Contorno</strong> para visualizar somente os traços vetoriais e verificar se há excesso de nós antes de fechar o arquivo.</p>
+            </div>
+            <div class="tip-card">
+              <h3>Remoção de fundo em 1 clique</h3>
+              <p>No <strong>Rustorizer</strong>, abra <em>Ajustes do Rustorizer</em> e marque <strong>Remover fundo automaticamente</strong> para isolar logos que vieram em JPG com fundo sólido.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="logsDialog">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <strong>Logs do servidor local</strong>
+      <button id="closeLogsBtn" class="btn btn-sm">Fechar</button>
+    </div>
+    <pre id="logsPre" class="log-pre">Carregando...</pre>
+  </dialog>
+
+  <dialog id="shortcutsDialog">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <strong>Atalhos de teclado</strong>
+      <button id="closeShortcutsBtn" class="btn btn-sm">Fechar</button>
+    </div>
+    <div class="shortcut-list">
+      <div class="shortcut-item"><span>Colar imagem da área de transferência</span><span><kbd>Ctrl</kbd> + <kbd>V</kbd></span></div>
+      <div class="shortcut-item"><span>Vetorizar / Gerar imagem atual</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span></div>
+      <div class="shortcut-item"><span>Interromper geração da IA</span><span><kbd>Esc</kbd></span></div>
+      <div class="shortcut-item"><span>Alternar visualização (Lado a Lado / Comparar / Inspecionar / Código)</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+      <div class="shortcut-item"><span>Zoom na aba Inspecionar</span><span>Roda do mouse</span></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

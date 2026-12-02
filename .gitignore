@@ -1,0 +1,20 @@
+# Pesos do modelo e binários locais (não versionar no Git)
+bin/
+models/
+llama-src/
+rustorizer-src/
+*.gguf
+*.gguf.part
+*.safetensors
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
