@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <!-- macOS Obsidian Graphite Surface -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c2c30"/>
+      <stop offset="45%" stop-color="#1c1c1f"/>
+      <stop offset="100%" stop-color="#111113"/>
+    </linearGradient>
+
+    <!-- Subtle top studio sheen -->
+    <radialGradient id="topSheen" cx="50%" cy="12%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Subtle Apple Blue optical glow behind active node -->
+    <radialGradient id="blueGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#0a84ff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0a84ff" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Specular rim border -->
+    <linearGradient id="rimGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="30%" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+
+    <!-- Satin silver-white curve stroke -->
+    <linearGradient id="curveGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#e5e5ea"/>
+      <stop offset="100%" stop-color="#c7c7cc"/>
+    </linearGradient>
+
+    <!-- Soft studio elevation shadow -->
+    <filter id="softShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <filter id="nodeShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+
+    <!-- Subtle precision drafting grid -->
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="gridMaskGrad" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="gridMask">
+      <rect width="512" height="512" fill="url(#gridMaskGrad)"/>
+    </mask>
+
+    <clipPath id="squircleClip">
+      <rect x="24" y="24" width="464" height="464" rx="108" ry="108"/>
+    </clipPath>
+  </defs>
+
+  <!-- Base Icon Tile -->
+  <g clip-path="url(#squircleClip)">
+    <rect x="24" y="24" width="464" height="464" fill="url(#bgGrad)"/>
+    <rect x="24" y="24" width="464" height="464" fill="url(#topSheen)"/>
+    <rect x="24" y="24" width="464" height="464" fill="url(#grid)" mask="url(#gridMask)"/>
+    <!-- Soft optical glow around center anchor -->
+    <circle cx="256" cy="256" r="150" fill="url(#blueGlow)"/>
+  </g>
+
+  <!-- Crisp specular inner border -->
+  <rect x="26" y="26" width="460" height="460" rx="106" ry="106" fill="none" stroke="url(#rimGrad)" stroke-width="4"/>
+
+  <!-- Precision tangent handle bar (passes cleanly through center anchor) -->
+  <line x1="138" y1="168" x2="374" y2="344" stroke="#64a8ff" stroke-opacity="0.55" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Main sculptural cubic Bézier S-curve -->
+  <path d="M 122 366 C 122 224, 212 224, 256 256 C 300 288, 390 288, 390 146"
+        fill="none"
+        stroke="url(#curveGrad)"
+        stroke-width="28"
+        stroke-linecap="round"
+        filter="url(#softShadow)"/>
+
+  <!-- Tangent control handle knobs (circular) -->
+  <g filter="url(#nodeShadow)">
+    <circle cx="138" cy="168" r="17" fill="#1c1c1f" stroke="#64a8ff" stroke-width="7"/>
+    <circle cx="374" cy="344" r="17" fill="#1c1c1f" stroke="#64a8ff" stroke-width="7"/>
+  </g>
+
+  <!-- Curve endpoint anchor squares -->
+  <g filter="url(#nodeShadow)">
+    <rect x="103" y="347" width="38" height="38" rx="10" fill="#ffffff" stroke="#1c1c1f" stroke-width="6"/>
+    <rect x="371" y="127" width="38" height="38" rx="10" fill="#ffffff" stroke="#1c1c1f" stroke-width="6"/>
+  </g>
+
+  <!-- Active Center Anchor Point (Signature Apple Blue) -->
+  <g filter="url(#nodeShadow)">
+    <circle cx="256" cy="256" r="44" fill="#0a84ff" fill-opacity="0.24"/>
+    <circle cx="256" cy="256" r="28" fill="#0a84ff" stroke="#ffffff" stroke-width="7"/>
+    <circle cx="256" cy="256" r="8" fill="#ffffff"/>
+  </g>
+</svg>
